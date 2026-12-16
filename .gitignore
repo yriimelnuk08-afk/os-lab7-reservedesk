@@ -1,0 +1,10 @@
+bin/
+obj/
+out/
+out_prev/
+out_t7/
+*.obj
+*.exe
+*.pdb
+*.ilk
+.vs/
