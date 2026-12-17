@@ -1,0 +1,7 @@
+# T4. Валідація — клієнт B: кадр понад 512 байтів. Сервер відповідає ERR і закриває лише це з'єднання.
+ECHO T4.9 кадр 600+ байтів
+RAWLONG 600
+EXPECT BAD_REQUEST
+SIGNAL t4_B_done
+GO t4_close 600000
+QUIT

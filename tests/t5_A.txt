@@ -1,0 +1,16 @@
+# T5. Розрив: B закривається без QUIT; A продовжує роботу і отримує подію про звільнення ресурсу B.
+SIGNAL t5_A_ready
+ECHO T5: A чекає, поки B зарезервує S3 і розірве з'єднання
+GO t5_dropped 60000
+LIST
+EXPECT S3=RESERVED:B
+PROBE tokA-5
+EXPECT tokA-5
+SIGNAL t5_A_ok
+ECHO T5: строк бронювання B спливає без B і без запитів
+WAIT EXPIRED S3 30000
+STATUS S3
+EXPECT FREE
+SIGNAL t5_done
+GO t5_close 600000
+QUIT

@@ -1,0 +1,16 @@
+# T3. Конкурентність — клієнт C.
+GO t3_A_ready 30000
+GO t3_B_ready 30000
+ECHO T3: старт — A, B резервують S2, C одночасно надсилає PROBE
+SIGNAL t3_go
+PROBE tokC-3
+EXPECT tokC-3
+GO t3_A1 30000
+GO t3_B1 30000
+ECHO T3: результат узгоджений — рівно один власник S2
+STATUS S2
+EXPECT RESERVED
+LIST
+SIGNAL t3_done
+GO t3_close 600000
+QUIT

@@ -1,0 +1,6 @@
+# T5. Розрив — клієнт B резервує S3 і закриває з'єднання без QUIT (RST).
+GO t5_A_ready 30000
+RESERVE S3 8000
+EXPECT OK
+SIGNAL t5_dropped
+DROP

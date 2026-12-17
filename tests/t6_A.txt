@@ -1,0 +1,18 @@
+# T6. Помічник: JournalService завершено; залежні операції — контрольована відмова, без зависання.
+ECHO T6: до завершення помічника
+PROBE tokA-6a
+EXPECT tokA-6a
+SIGNAL t6_A_ok
+ECHO T6: чекаю EVT;HELPER_DOWN (taskkill journal_service.exe)
+WAIT HELPER_DOWN - 60000
+PROBE tokA-6b
+EXPECT HELPER_ERROR
+RESERVE S1 5000
+EXPECT HELPER_ERROR
+STATUS S1
+EXPECT FREE
+LIST
+EXPECT OK
+SIGNAL t6_done
+GO t6_close 600000
+QUIT

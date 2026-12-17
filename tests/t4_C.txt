@@ -1,0 +1,36 @@
+# T4. Валідація — клієнт C: некоректні запити отримують ERR, сеанс залишається робочим.
+ECHO T4.1 невідома команда
+FOO S1
+EXPECT UNKNOWN_OP
+ECHO T4.2 некоректні аргументи
+RESERVE S1 abc
+EXPECT BAD_REQUEST
+RESERVE S1 100
+EXPECT BAD_REQUEST
+RESERVE S1
+EXPECT BAD_REQUEST
+ECHO T4.3 неіснуючий ресурс
+RESERVE S9 5000
+EXPECT NOT_FOUND
+ECHO T4.4 повторний request_id (2 уже використано)
+RAW REQ;2;C;LIST
+EXPECT DUPLICATE
+ECHO T4.5 чужий client_id і повторний HELLO
+RAW REQ;900;B;LIST
+EXPECT BAD_REQUEST
+RAW REQ;901;C;HELLO
+EXPECT BAD_STATE
+ECHO T4.6 зламаний кадр
+RAW hello server
+EXPECT BAD_REQUEST
+RAW REQ;-5;C;LIST
+EXPECT BAD_REQUEST
+ECHO T4.7 скасування чужого або вільного ресурсу
+CANCEL S2
+EXPECT CONFLICT
+ECHO T4.8 після всіх помилок сеанс C працює
+STATUS S1
+EXPECT OK
+SIGNAL t4_C_done
+GO t4_close 600000
+QUIT

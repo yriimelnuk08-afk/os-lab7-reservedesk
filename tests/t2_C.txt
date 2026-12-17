@@ -1,0 +1,27 @@
+# T2. Контрольний сценарій варіанта 8 — клієнт C (керує кроками).
+GO t2_A_ready 30000
+GO t2_B_ready 30000
+SIGNAL t2_go
+GO t2_A1 30000
+GO t2_B1 30000
+ECHO T2 крок 2: C перевіряє переможця і пробує скасувати чуже бронювання
+STATUS S1
+EXPECT RESERVED
+CANCEL S1
+EXPECT CONFLICT
+STATUS S1
+EXPECT RESERVED
+ECHO T2 крок 3: жодних запитів — чекаю EVT;EXPIRED;S1
+WAIT EXPIRED S1 30000
+STATUS S1
+EXPECT FREE
+RESERVE S1 15000
+EXPECT OK
+CANCEL S1
+EXPECT OK
+LIST
+EXPECT S1=FREE,S2=FREE,S3=FREE
+ECHO T2 крок 4: файл out\reservations.csv — RESERVE, EXPIRE, RESERVE, CANCEL
+SIGNAL t2_done
+GO t2_close 600000
+QUIT

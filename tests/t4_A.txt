@@ -1,0 +1,11 @@
+# T4. Валідація — клієнт A: валідний сеанс, який має залишитися працездатним.
+ECHO T4: A підключений; після помилок інших клієнтів перевіряє, що сервер працює
+SIGNAL t4_A_ready
+GO t4_check 120000
+LIST
+EXPECT OK
+PROBE tokA-4
+EXPECT tokA-4
+SIGNAL t4_A_done
+GO t4_close 600000
+QUIT

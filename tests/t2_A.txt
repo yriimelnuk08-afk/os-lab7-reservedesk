@@ -1,0 +1,11 @@
+# T2. Контрольний сценарій варіанта 8 — клієнт A.
+SIGNAL t2_A_ready
+ECHO T2 крок 1: A і B майже одночасно RESERVE S1 15000
+GO t2_go 60000
+RESERVE S1 15000
+EXPECT OK|CONFLICT
+SIGNAL t2_A1
+ECHO T2 крок 3: чекаю автоматичне звільнення (без запитів)
+WAIT EXPIRED S1 30000
+GO t2_close 600000
+QUIT

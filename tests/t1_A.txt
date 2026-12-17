@@ -1,0 +1,7 @@
+# T1. IPC: A, B, C підключені одночасно; PROBE кожного проходить TCP -> сервер -> Named Pipe -> журнал.
+ECHO T1: PROBE від A
+PROBE tokA-1
+EXPECT tokA-1
+SIGNAL t1_done_A
+GO t1_end 600000
+QUIT

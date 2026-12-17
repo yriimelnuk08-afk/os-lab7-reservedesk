@@ -1,0 +1,9 @@
+# T3. Конкурентність: A і B одночасно RESERVE S2, C в цей час PROBE, потім STATUS.
+SIGNAL t3_A_ready
+ECHO T3: A і B одночасно RESERVE S2 20000
+GO t3_go 60000
+RESERVE S2 20000
+EXPECT OK|CONFLICT
+SIGNAL t3_A1
+GO t3_close 600000
+QUIT
