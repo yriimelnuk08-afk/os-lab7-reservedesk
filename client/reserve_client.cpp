@@ -1,11 +1,5 @@
 // reserve_client.cpp — клієнт ReserveDesk (A, B, C).
-// Власник: Студент 2 (Строкош Анна): протокол, команди, приймання відповідей і подій, розрив зв'язку.
-//
-// Окремий потік-читач приймає ВСІ кадри з сокета: RES віддає головному потоку (той чекає відповідь
-// на свій єдиний незавершений REQ), EVT друкує одразу — навіть коли користувач нічого не вводить.
-//
-// Запуск: reserve_client.exe --id A [--port 50707] [--script tests\t2_A.txt] [--timeout 10000] [--log FILE]
-//
+
 // Прикладні команди (надсилаються серверу):
 //   RESERVE S1 15000 | CANCEL S1 | STATUS S1 | LIST | PROBE [token] | DIAG | QUIT
 // Службові команди клієнта (для тестів, не є запитами):
@@ -64,7 +58,10 @@ static void out(const std::string& s) {
     fflush(stdout);
 }
 
-// ---------------------------------------------------------------- потік-читач
+
+
+
+// потік-читач
 static void reader_main() {
     proto::LineReader rd(g_sock, proto::kMaxReply);
     std::string line;
@@ -118,8 +115,9 @@ static void reader_main() {
     }
 }
 
-// ---------------------------------------------------------------- запит/відповідь
-// Надсилає один кадр і чекає відповідь зі строком g_timeout. Повертає "" при тайм-ауті або розриві.
+
+// запит/відповідь
+// Надсилає один кадр і чекає відповідь зі строком g_timeout
 static std::string exchange(const std::string& frame, uint64_t id, bool any, const std::string& op) {
     {
         std::lock_guard<std::mutex> lk(g_m);
@@ -177,7 +175,11 @@ static std::string request(const std::string& op, const std::vector<std::string>
     return exchange(frame, id, false, op);
 }
 
-// ---------------------------------------------------------------- службові команди
+
+
+
+
+//  службові команди
 static void expect(const std::string& spec) {
     ++g_checks;
     std::vector<std::string> f = txt::split(g_last);
@@ -194,7 +196,7 @@ static void expect(const std::string& spec) {
     g_log.write(g_id, "CHECK", "EXPECT", ok ? "PASS" : "FAIL", spec + " <- " + g_last, false);
 }
 
-// WAIT EXPIRED S1 30000: чекати подію типу type (і з першим полем arg, якщо не "-")
+// WAIT EXPIRED S1 30000: чекати подію типу type
 static void wait_event(const std::string& type, const std::string& arg, DWORD ms) {
     out("  .. чекаю EVT;" + type + (arg == "-" ? "" : ";" + arg) + " (до " + std::to_string(ms / 1000) + " с, без запитів)");
     double t0 = pstat::mono_ms();
@@ -224,7 +226,7 @@ static void print_help() {
         "Службові: RAW <рядок> | RAWLONG <n> | DROP | WAIT <EVT> [arg|-] [ms] | EXPECT a|b | GO <name> [ms] | SIGNAL <name> | ECHO <текст>");
 }
 
-// Виконує одну команду. Повертає false, коли сеанс завершено (QUIT / DROP).
+// Виконує одну команду. Повертає false, коли сеанс завершено 
 static bool run_command(const std::string& raw_line) {
     std::string line = txt::trim(raw_line);
     if (line.empty() || line[0] == '#') return true;
@@ -259,7 +261,7 @@ static bool run_command(const std::string& raw_line) {
         g_last = exchange(frame, 0, true, "RAWLONG");
     } else if (cmd == "DROP") {
         out("  !! DROP: закриваю сокет без QUIT (RST)");
-        LINGER lg{1, 0};  // l_onoff=1, l_linger=0: closesocket надсилає RST
+        LINGER lg{1, 0}; 
         setsockopt(g_sock, SOL_SOCKET, SO_LINGER, reinterpret_cast<const char*>(&lg), sizeof lg);
         g_log.write(g_id, "TCP", "DROP", "OK", "закрито без QUIT", false);
         g_closing = true;
@@ -267,7 +269,7 @@ static bool run_command(const std::string& raw_line) {
         g_sock = INVALID_SOCKET;
         return false;
     } else {
-        // Прикладна операція: OP і аргументи через ';'
+        
         for (auto& a : args)
             if (a.find(';') != std::string::npos) {
                 out("  !! аргумент не може містити ';' (для довільного кадру використай RAW)");
@@ -280,6 +282,10 @@ static bool run_command(const std::string& raw_line) {
     }
     return true;
 }
+
+
+
+
 
 int main(int argc, char** argv) {
     SetConsoleOutputCP(CP_UTF8);
@@ -308,7 +314,8 @@ int main(int argc, char** argv) {
     SetConsoleTitleW(title);
     g_log.open(log_path.empty() ? "out\\client_" + g_id + "_log.csv" : log_path, "CLIENT", false);
 
-    // Сценарій читаємо одразу, а всі події GO відкриваємо заздалегідь: сигнал не загубиться.
+
+
     std::vector<std::string> lines;
     if (!script.empty()) {
         std::ifstream in(script);
@@ -365,7 +372,7 @@ int main(int argc, char** argv) {
         for (;;) {
             printf("%s> ", g_id.c_str());
             fflush(stdout);
-            if (!std::getline(std::cin, l)) {  // EOF stdin = QUIT
+            if (!std::getline(std::cin, l)) { 
                 run_command("QUIT");
                 break;
             }

@@ -1,5 +1,5 @@
 // text_util.h — розбір текстових полів протоколу (спільне для всіх процесів).
-// Власник: Студент 2 (Строкош Анна), узгоджено з усією командою.
+
 #pragma once
 #include <cstdint>
 #include <string>
@@ -35,7 +35,6 @@ inline bool parse_u64(const std::string& s, uint64_t& value, uint64_t max_value 
     return true;
 }
 
-// Поле протоколу: непорожнє, без ';', CR і LF.
 inline bool clean_field(const std::string& s, size_t max_len = 64) {
     if (s.empty() || s.size() > max_len) return false;
     for (char c : s)
@@ -56,7 +55,7 @@ inline std::string trim(const std::string& s) {
     return s.substr(b, e - b + 1);
 }
 
-// Розбиття команди користувача за пробілами: "reserve S1 15000" -> {"reserve","S1","15000"}
+// Розбиття команди користувача за пробілами
 inline std::vector<std::string> words(const std::string& s) {
     std::vector<std::string> out;
     size_t i = 0;
@@ -69,4 +68,4 @@ inline std::vector<std::string> words(const std::string& s) {
     return out;
 }
 
-}  // namespace txt
+}
